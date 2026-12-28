@@ -1,7 +1,8 @@
 # Technical-Assessment for IoT
 
 # Problem description
-A manufacturing plant needs to monitor and control a connected industrial device
+A manufacturing plant needs to monitor and control a connected industrial device Evaluate fundamentals in programming,electronics, sensors, communication and control, as well as problem-solving skills.
+
 
 # Solution architecture
 
