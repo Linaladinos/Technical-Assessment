@@ -85,8 +85,6 @@ hardware-technical-assessment/
 
 ### Setup Steps 
 
-## 4. Installation Instructions
-
 1. Clone the repository:
 
    ```bash
