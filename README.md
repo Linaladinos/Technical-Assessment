@@ -71,6 +71,12 @@ hardware-technical-assessment/
 
 # 3. Technologies used
 
+- **Python 3.10+**: Core programming language (`argparse`, `collections`, `csv`, `dataclasses`, `datetime`, `enum`, `json`, `logging`, `random`, `time`).
+- **JSON**: Standardized payload format for telemetry packets, alert messages, and saved session event logs.
+- **GitHub & GitHub Pages**: Version control, structured commits, repository hosting, and public project page deployment.
+- **`paho-mqtt` (`>=2.0.0`)**: Lightweight MQTT client for publishing device telemetry and alerts (with automatic fallback to simulated console/JSON output if no broker is running).
+- **`pytest` (`>=8.0.0`)**: Automated unit testing framework.
+
 # 4. Installation instructions
 
 # 5. Run instructions
