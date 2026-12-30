@@ -186,11 +186,32 @@ Replaying the 2,500 historical records across 8 machines (`MC-001`–`MC-008`, `
 | **Quality `Rejected` alerts** | `167` cycles (`383` total valid defects; `MC-006` highest with 28 rejections) |
 | **Filtered thermal alerts (`>= 53.5 °C`)** | `29` cycles (`25` concentrated on `MC-008`, whose baseline mean is `51.10 °C` vs. `38.45 °C` on `MC-001`) |
 
----
-
-
 # 7. Tests performed
+All automated unit tests reside in `tests/test_controller.py` and execute via `python -m pytest -v`.
+
+| Test Case | Verified Behavior |
+| :--- | :--- |
+| `test_initial_state_is_normal` | Controller initializes in `NORMAL` with motor enabled and E-Stop off |
+| `test_moving_average_smoothing_filters_transient_spike` | 3-sample moving average smooths a single-cycle spike and prevents false alerts |
+| `test_out_of_range_reading_is_discarded_and_logged` | Physically impossible reading (`250.0 °C`) is rejected, logged as `OUT_OF_RANGE`, and excluded from filter buffers |
+| `test_consecutive_invalid_readings_trigger_fault_and_safe_state` | 3 consecutive invalid samples trigger sensor `FAULT` → `SAFE_STATE` |
+| `test_valid_reading_resets_consecutive_invalid_counter` | A valid reading resets the consecutive invalid fault streak |
+| `test_transition_normal_to_alert_and_back_to_normal` | TemperatureCrossing `>= 75.0 °C` enters `ALERT` (fan 80%, alarm on) and recovers to `NORMAL` when cooled |
+| `test_vibration_triggers_alert_and_fault_safe_state` | Vibration crossing `>= 4.5 mm/s` triggers `ALERT` and `>= 8.0 mm/s` triggers `SAFE_STATE` |
+| `test_safe_state_is_latched_and_ignores_auto_recovery` | `FAULT` → `SAFE_STATE` transition is logged and subsequent normal readings do **not** auto-restart the motor |
+| `test_manual_reset_requires_healthy_reading` | `manual_reset()` rejects unsafe or out-of-range readings and only restores `NORMAL` on a verified healthy reading |
+
 
 # 8. Known limitations
+- **Software-simulated hardware:** Sensor inputs and actuator relays are simulated in Python rather than wired to physical ADC/GPIO peripherals (e.g., ESP32 or PLC I/O).
+- **No hysteresis deadband on `ALERT` → `NORMAL`:** Readings oscillating directly around `75.0 °C` or `4.5 mm/s` could cause rapid state chatter; production firmware should add a recovery deadband (e.g., clear `ALERT` below `72.0 °C`).
+- **Moving-average lag on sudden single-cycle spikes:** Replaying `SampleData1.csv` showed that a 3-sample average can dilute an isolated single-cycle `145.00 °C` spike; production safety interlocks should always evaluate raw validated readings directly for critical `FAULT` limits while reserving smoothing for `ALERT` warnings.
+- **Static fleet thresholds:** Analysis of `SampleData1.csv` revealed distinct thermal baselines per machine (`38.45 °C` on `MC-001` up to `51.10 °C` on `MC-008`), indicating that production deployments should use per-machine adaptive thresholds rather than one global limit.
+- **Basic MQTT security & persistence:** MQTT connects over plain TCP (`1883`) without TLS or Last Will & Testament (LWT), and event history is stored in memory until exported to JSON at shutdown.
 
 # 9. AI tools used and what you used each one for
+In accordance with the assessment's AI transparency, understanding, and responsibility guidelines:
+
+| AI Tool | Purpose |
+| :--- | :--- |
+| **Google Gemini** | Assisted in designing the modular repository structure, drafting initial Python modules (`sensors.py`, `controller.py`, `communication.py`, `main.py`), building Mermaid architecture diagrams, designing edge-case unit tests in `pytest`, and analyzing anomaly/alarm patterns in `SampleData1.csv`. Safety-latching logic, test cases, and output results were reviewed, executed, and verified by the author. |
