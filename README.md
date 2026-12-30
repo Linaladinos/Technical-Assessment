@@ -83,7 +83,7 @@ hardware-technical-assessment/
 - Python 3.10 or higher
 - Git
 
-### Setup Steps
+### Setup Steps 
 
 ```
 # 1. Clone the repository
