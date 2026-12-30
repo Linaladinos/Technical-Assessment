@@ -86,20 +86,20 @@ hardware-technical-assessment/
 ### Setup Steps 
 
 ```
-# 1. Clone the repository
+ 1. Clone the repository
 git clone [https://github.com/](https://github.com/)<your-username>/hardware-technical-assessment.git
 cd hardware-technical-assessment
 
-# 2. Create and activate a virtual environment
+ 2. Create and activate a virtual environment
 python -m venv .venv
 
-# Windows (PowerShell):
+- Windows (PowerShell):
 .\.venv\Scripts\Activate.ps1
 
-# macOS / Linux:
+- macOS / Linux:
 source .venv/bin/activate
 
-# 3. Install dependencies
+ 3. Install dependencies
 pip install -r requirements.txt
 ```
 
