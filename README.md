@@ -42,7 +42,6 @@ hardware-technical-assessment/
 | **`FAULT`** | Filtered Temp `>= 95.0 °C` **or** Vib `>= 8.0 mm/s` **or** 3 consecutive invalid readings | Transitions immediately to `SAFE_STATE` | — | On | — |
 | **`SAFE_STATE`** | Triggered automatically by any `FAULT`; **latched** until explicit `manual_reset()` with a healthy reading | **Disabled** | **100%** | **On** | **Engaged** |
 
-Full architecture and state-transition diagrams are available in [`docs/architecture.md`](docs/architecture.md).
 
 # Technologies used
 
