@@ -122,6 +122,28 @@ hardware-technical-assessment/
    pip install -r requirements.txt
    ```
 # 5. Run instructions
+### 1. Run the 10-Cycle Deterministic Demo (Default)
+Runs a scripted scenario that exercises `NORMAL` operation, an out-of-range hardware glitch (`245.0 °C`), transient smoothing, `ALERT`, `FAULT` → `SAFE_STATE`, and safe-state latching without requiring an external MQTT broker:
+
+```bash
+python -m src.main --scenario demo --cycles 10 --interval 0.5 --output examples/sample_output.json
+```
+
+### 2. Run Continuous Random Simulation
+Simulates ongoing industrial operation with randomized baseline noise, alerts, faults, and occasional sensor glitches (press `Ctrl+C` to stop cleanly):
+
+```bash
+python -m src.main --scenario random --cycles 0 --interval 1.0
+```
+
+### 3. Publish to a Live MQTT Broker (Optional)
+If a local or remote MQTT broker (such as Mosquitto) is available, enable live MQTT publishing on topics `factory/line1/motor01/telemetry` and `factory/line1/motor01/alerts`:
+
+```bash
+python -m src.main --mode mqtt --broker localhost --port 1883 --scenario demo
+```
+
+If the broker cannot be reached, the publisher logs a warning and automatically falls back to local simulated publishing so safety supervision is never interrupted.
 
 # 6. Sample results
 
