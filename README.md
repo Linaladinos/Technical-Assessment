@@ -13,9 +13,34 @@ This prototype addresses those challenges by implementing a deterministic local 
 In addition to real-time dual-sensor simulation, the alarm logic was validated against a 2,500-record historical plant dataset (`examples/SampleData1.csv`) to evaluate threshold calibration and anomaly detection under realistic operating conditions.
 
 # Solution architecture
-The repository follows a modular, single-responsibility design so sensing, control logic, and communication remain cleanly decoupled:
+## 2. Solution Architecture
 
-```text
+The prototype follows a modular **Acquire → Validate & Filter → Control (FSM & Safety) → Communicate & Log** pipeline backed by an explicit configuration contract (`ControllerConfig` in `src/controller.py`).
+
+
+                      ┌──────────────────────────────────┐
+                      │  ControllerConfig (Thresholds)   │
+                      │ Physical Limits, Alerts & Faults │
+                      └──────────────────────────────────┘
+                                       │ defines rules for
+                                       ▼
+┌────────────────────┐    ┌──────────────────────────┐    ┌──────────────────────────┐
+│   src/sensors.py   │ ─▶ │    src/controller.py     │ ─▶ │   Actuators & History    │
+│ • Temp & Vibration │    │ Validate & Control:      │    │ • Motor, Fan & Alarm     │
+│ • Periodic (main)  │    │ • Physical range check   │    │ • Emergency Stop Relay   │
+│ • Demo / CSV mode  │    │ • Moving average (N = 3) │    │ • Event history log      │
+└────────────────────┘    │ • FSM & SAFE_STATE latch │    └──────────────────────────┘
+                          └──────────────────────────┘                 │
+                                       │                               ▼
+                                       │                  ┌──────────────────────────┐
+                                       └────────────────▶ │   src/communication.py   │
+                                                          │ • MQTT Broker (QoS 1)    │
+                                                          │ • Simulated Fallback     │
+                                                          │ • sample_output.json     │
+                                                          └──────────────────────────┘
+
+### Repository Structure
+
 hardware-technical-assessment/
 ├── README.md
 ├── requirements.txt
@@ -31,16 +56,6 @@ hardware-technical-assessment/
 └── examples/
     ├── sample_output.json # Captured 10-cycle JSON telemetry & event log
     └── SampleData1.csv    # Plant dataset used for alarm & anomaly validation
-```
-
-### Control & Safety State Logic
-
-| State | Entry Condition | Motor Relay | Cooling Fan | Alarm | Emergency Stop |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **`NORMAL`** | Filtered Temp `< 75.0 °C` **and** Vib `< 4.5 mm/s` | Enabled | 30% | Off | Off |
-| **`ALERT`** | Filtered Temp `>= 75.0 °C` **or** Vib `>= 4.5 mm/s` | Enabled | 80% | On | Off |
-| **`FAULT`** | Filtered Temp `>= 95.0 °C` **or** Vib `>= 8.0 mm/s` **or** 3 consecutive invalid readings | Transitions immediately to `SAFE_STATE` | — | On | — |
-| **`SAFE_STATE`** | Triggered automatically by any `FAULT`; **latched** until explicit `manual_reset()` with a healthy reading | **Disabled** | **100%** | **On** | **Engaged** |
 
 
 # Technologies used
