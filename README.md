@@ -12,8 +12,6 @@ This prototype addresses those challenges by implementing a deterministic local 
 
 In addition to real-time dual-sensor simulation, the alarm logic was validated against a 2,500-record historical plant dataset (`examples/SampleData1.csv`) to evaluate threshold calibration and anomaly detection under realistic operating conditions.
 
-# Solution architecture
-## 2. Solution Architecture
 ## 2. Solution Architecture
 
 The prototype follows a modular **Acquire → Validate & Filter → Control (FSM & Safety) → Communicate & Log** pipeline backed by an explicit configuration contract (`ControllerConfig` in `src/controller.py`).
@@ -40,7 +38,7 @@ The prototype follows a modular **Acquire → Validate & Filter → Control (FSM
                                                           │ • sample_output.json     │
                                                           └──────────────────────────┘
 ```
-***Repository Structure
+### Repository Structure
 ```text
 hardware-technical-assessment/
 ├── README.md
