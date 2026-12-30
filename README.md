@@ -40,6 +40,24 @@ The prototype follows a modular **Acquire → Validate & Filter → Control (FSM
                                                           │ • sample_output.json     │
                                                           └──────────────────────────┘
 ```
+***Repository Structure
+```text
+hardware-technical-assessment/
+├── README.md
+├── requirements.txt
+├── src/
+│   ├── main.py            # Periodic acquisition loop & CLI entry point
+│   ├── sensors.py         # Temperature & vibration sensor simulation
+│   ├── controller.py      # Range validation, moving-average filter, FSM & latched safe state
+│   └── communication.py   # JSON telemetry publisher (MQTT with local simulated fallback)
+├── tests/
+│   └── test_controller.py # Automated unit tests for transitions, filtering & safety
+├── docs/
+│   └── architecture.md    # System data-flow diagram, state diagram & design decisions
+└── examples/
+    ├── sample_output.json # Captured 10-cycle JSON telemetry & event log
+    └── SampleData1.csv    # Plant dataset used for alarm & anomaly validation
+```
 
 ### Signal Validation & Safety Policy (Fail-Safe Pattern)
 
