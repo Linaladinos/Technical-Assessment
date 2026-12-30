@@ -13,6 +13,36 @@ This prototype addresses those challenges by implementing a deterministic local 
 In addition to real-time dual-sensor simulation, the alarm logic was validated against a 2,500-record historical plant dataset (`examples/SampleData1.csv`) to evaluate threshold calibration and anomaly detection under realistic operating conditions.
 
 # Solution architecture
+The repository follows a modular, single-responsibility design so sensing, control logic, and communication remain cleanly decoupled:
+
+```text
+hardware-technical-assessment/
+├── README.md
+├── requirements.txt
+├── src/
+│   ├── main.py            # Periodic acquisition loop & CLI entry point
+│   ├── sensors.py         # Temperature & vibration sensor simulation
+│   ├── controller.py      # Range validation, moving-average filter, FSM & latched safe state
+│   └── communication.py   # JSON telemetry publisher (MQTT with local simulated fallback)
+├── tests/
+│   └── test_controller.py # Automated unit tests for transitions, filtering & safety
+├── docs/
+│   └── architecture.md    # System data-flow diagram, state diagram & design decisions
+└── examples/
+    ├── sample_output.json # Captured 10-cycle JSON telemetry & event log
+    └── SampleData1.csv    # Plant dataset used for alarm & anomaly validation
+```
+
+### Control & Safety State Logic
+
+| State | Entry Condition | Motor Relay | Cooling Fan | Alarm | Emergency Stop |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`NORMAL`** | Filtered Temp `< 75.0 °C` **and** Vib `< 4.5 mm/s` | Enabled | 30% | Off | Off |
+| **`ALERT`** | Filtered Temp `>= 75.0 °C` **or** Vib `>= 4.5 mm/s` | Enabled | 80% | On | Off |
+| **`FAULT`** | Filtered Temp `>= 95.0 °C` **or** Vib `>= 8.0 mm/s` **or** 3 consecutive invalid readings | Transitions immediately to `SAFE_STATE` | — | On | — |
+| **`SAFE_STATE`** | Triggered automatically by any `FAULT`; **latched** until explicit `manual_reset()` with a healthy reading | **Disabled** | **100%** | **On** | **Engaged** |
+
+Full architecture and state-transition diagrams are available in [`docs/architecture.md`](docs/architecture.md).
 
 # Technologies used
 
