@@ -87,6 +87,8 @@ hardware-technical-assessment/
 
 ## 4. Installation Instructions
 
+## 4. Installation Instructions
+
 1. Clone the repository:
 
    ```bash
@@ -107,6 +109,12 @@ hardware-technical-assessment/
      ```
 
      *(If PowerShell blocks script execution, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` first, or invoke Python directly via `.\.venv\Scripts\python.exe`.)*
+
+   - **macOS / Linux:**
+
+     ```bash
+     source .venv/bin/activate
+     ```
 
 3. Install dependencies:
 
