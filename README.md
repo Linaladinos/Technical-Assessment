@@ -146,6 +146,52 @@ python -m src.main --mode mqtt --broker localhost --port 1883 --scenario demo
 If the broker cannot be reached, the publisher logs a warning and automatically falls back to local simulated publishing so safety supervision is never interrupted.
 
 # 6. Sample results
+### A. Simulated Dual-Sensor Telemetry (`examples/sample_output.json`)
+
+Running the 10-cycle demo produces a complete JSON trace demonstrating each stage of the pipeline:
+- **Cycles 1–3 (`NORMAL`):** Motor enabled, fan at 30%, alarm inactive.
+- **Cycle 4 (`OUT_OF_RANGE`):** Raw temperature spike (`245.0 °C`) exceeds the physical sensor ceiling (`200.0 °C`) and is discarded before reaching the moving-average buffer.
+- **Cycle 5 (`NORMAL`):** A single elevated reading (`82.0 °C`) smooths to `65.0 °C`, avoiding a premature false alarm.
+- **Cycles 6–7 (`ALERT`):** Filtered temperature rises to `76.0 °C` and `87.33 °C`; cooling fan increases to 80% and the alarm activates.
+- **Cycle 8 (`FAULT` → `SAFE_STATE`):** Filtered temperature reaches `95.0 °C`; emergency stop engages, motor power cuts (`motor_enabled: false`), and cooling locks at 100%.
+- **Cycles 9–10 (`SAFE_STATE` latched):** Even after readings drop to `50.0 °C`, the motor remains locked off until explicit operator reset.
+
+Excerpt from `examples/sample_output.json` (Cycle 8 — Safe-State Activation):
+
+```json
+{
+  "timestamp": "2026-01-01T12:00:08+00:00",
+  "state": "SAFE_STATE",
+  "reading_valid": true,
+  "raw": { "temperature_c": 105.0, "vibration_mm_s": 9.2 },
+  "filtered": { "temperature_c": 95.0, "vibration_mm_s": 6.8 },
+  "actuators": {
+    "motor_enabled": false,
+    "cooling_fan_pct": 100,
+    "alarm_active": true,
+    "emergency_stop": true
+  },
+  "alerts": [
+    "FAULT: Temperature 95.0 C >= fault limit 95.0 C"
+  ]
+}
+```
+
+### B. Validation Against Plant Dataset (`examples/SampleData1.csv`)
+
+Replaying the 2,500 historical records across 8 machines (`MC-001`–`MC-008`, `2026-11-02` to `2026-11-07`) with plant-calibrated thresholds (clean fleet mean `44.87 °C`, alert `>= 53.5 °C`, critical fault `>= 60.0 °C` or `Downtime`) yielded:
+
+| Metric | Observed Result |
+| :--- | :--- |
+| **Total records evaluated** | `2,500` across 8 machines (`MC-001`–`MC-008`) |
+| **Sensor / telemetry anomalies caught** | `18` rows (`0.72%`): 4 missing cycle times, 3 missing temps, 2 missing machine IDs, 2 invalid timestamps, 2 negative cycle times (`-5.0 s`), 2 negative defect counts (`-1`), 1 duplicate packet, and 2 extreme `145.00 °C` spikes (`MC-001`, `MC-003`) |
+| **Critical thermal faults (`>= 60.0 °C`)** | `5` events (`2` spikes at `145.00 °C` + `3` peaks of `60.00–62.28 °C` on `MC-008`) |
+| **Unplanned `Downtime` faults** | `115` events (`MC-001` highest with 21) |
+| **Quality `Rejected` alerts** | `167` cycles (`383` total valid defects; `MC-006` highest with 28 rejections) |
+| **Filtered thermal alerts (`>= 53.5 °C`)** | `29` cycles (`25` concentrated on `MC-008`, whose baseline mean is `51.10 °C` vs. `38.45 °C` on `MC-001`) |
+
+---
+
 
 # 7. Tests performed
 
