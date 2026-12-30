@@ -1,1 +1,102 @@
-
+{
+  "dataset": "examples/SampleData1.csv",
+  "controller_thresholds": {
+    "temperature_alert_c": 53.5,
+    "temperature_fault_c": 60.0,
+    "vibration_alert_mm_s": 4.5,
+    "vibration_fault_mm_s": 8.0,
+    "filter_window_size": 3,
+    "max_consecutive_invalid": 3
+  },
+  "total_input_records": 2500,
+  "valid_records": 2484,
+  "error_records": 16,
+  "error_percentage": 0.64,
+  "average_temperature_c": 44.87,
+  "min_temperature_c": 29.41,
+  "max_temperature_c": 145.0,
+  "average_cycle_time": 57.9,
+  "active_average_cycle_time": 60.66,
+  "total_defects": 383,
+  "system_state_summary": {
+    "NORMAL": 2173,
+    "ALERT": 194,
+    "SAFE_STATE": 117
+  },
+  "total_alarm_cycles": 311,
+  "temperature_outliers_ge_100c": 2,
+  "alarm_breakdown": {
+    "VIBRATION_OR_REJECTED_ALERT": 167,
+    "DOWNTIME_OR_CRITICAL_VIBRATION_FAULT": 113,
+    "FILTERED_TEMPERATURE_ALERT_GE_53_5C": 29,
+    "CRITICAL_TEMPERATURE_FAULT_GE_60C": 5,
+    "EXTREME_TEMPERATURE_SPIKE_GE_100C": 2
+  },
+  "error_breakdown": {
+    "MISSING_OR_INVALID_CYCLE_TIME": 4,
+    "MISSING_OR_INVALID_TEMPERATURE": 3,
+    "NEGATIVE_CYCLE_TIME": 2,
+    "INVALID_TIMESTAMP": 2,
+    "INVALID_MACHINE_ID": 2,
+    "NEGATIVE_DEFECT_COUNT": 2,
+    "DUPLICATE_RECORD": 1
+  },
+  "readings_and_alarms_by_machine": {
+    "MC-001": {
+      "valid_readings": 310,
+      "normal_cycles": 266,
+      "alert_cycles": 22,
+      "safe_state_triggers": 22,
+      "total_alarms": 44
+    },
+    "MC-002": {
+      "valid_readings": 312,
+      "normal_cycles": 277,
+      "alert_cycles": 23,
+      "safe_state_triggers": 12,
+      "total_alarms": 35
+    },
+    "MC-003": {
+      "valid_readings": 311,
+      "normal_cycles": 271,
+      "alert_cycles": 20,
+      "safe_state_triggers": 20,
+      "total_alarms": 40
+    },
+    "MC-004": {
+      "valid_readings": 312,
+      "normal_cycles": 270,
+      "alert_cycles": 22,
+      "safe_state_triggers": 20,
+      "total_alarms": 42
+    },
+    "MC-005": {
+      "valid_readings": 307,
+      "normal_cycles": 277,
+      "alert_cycles": 20,
+      "safe_state_triggers": 10,
+      "total_alarms": 30
+    },
+    "MC-006": {
+      "valid_readings": 311,
+      "normal_cycles": 269,
+      "alert_cycles": 28,
+      "safe_state_triggers": 14,
+      "total_alarms": 42
+    },
+    "MC-007": {
+      "valid_readings": 311,
+      "normal_cycles": 285,
+      "alert_cycles": 19,
+      "safe_state_triggers": 7,
+      "total_alarms": 26
+    },
+    "MC-008": {
+      "valid_readings": 310,
+      "normal_cycles": 258,
+      "alert_cycles": 40,
+      "safe_state_triggers": 12,
+      "total_alarms": 52
+    }
+  }
+}
