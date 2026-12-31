@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Industrial IoT Monitoring | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Midnight Navy + Sage Green + Warm Sand + Terracotta Palette */
+      --bg: #0c1524;
+      --panel: #132036;
+      --panel-alt: #192944;
+      --border: #243754;
+      --border-hi: #344e73;
+      --text: #eef2f6;
+      --muted: #9eb0c7;
+      --dim: #6f84a0;
+
+      /* Accent Scale */
+      --sage: #84b59f;
+      --sage-bright: #a3cbb8;
+      --sage-dim: rgba(132, 181, 159, 0.16);
+      --sky: #7aa2d4;
+      --sky-dim: rgba(122, 162, 212, 0.16);
+      --sand: #e9c46a;
+      --sand-dim: rgba(233, 196, 106, 0.16);
+      --coral: #e76f51;
+      --coral-dim: rgba(231, 111, 81, 0.17);
+
+      /* Typography */
+      --display: "Space Grotesk", "Trebuchet MS", sans-serif;
+      --sans: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 14px;
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(132, 181, 159, 0.09), transparent 40%),
+        radial-gradient(circle at 86% 8%, rgba(122, 162, 212, 0.08), transparent 36%);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 21, 36, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 0 0 rgba(132, 181, 159, 0.7);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(132, 181, 159, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(132, 181, 159, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(132, 181, 159, 0); }
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .sys-pill {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.62rem;
+      border-radius: 6px;
+    }
+
+    .sys-pill.ok {
+      color: var(--sage-bright);
+      border-color: rgba(132, 181, 159, 0.4);
+      background: var(--sage-dim);
+    }
+
+    .top-link {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text);
+      text-decoration: none;
+      background: var(--panel-alt);
+      border: 1px solid var(--border-hi);
+      padding: 0.3rem 0.68rem;
+      border-radius: 6px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .top-link:hover {
+      border-color: var(--sage);
+      color: var(--sage-bright);
+      background: rgba(132, 181, 159, 0.08);
+    }
+
+    /* MAIN WRAPPER */
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.6rem 1.25rem 3.5rem;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .header-meta h1 {
+      font-family: var(--display);
+      font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .header-meta p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.28rem;
+      max-width: 680px;
+    }
+
+    .meta-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+    }
+
+    .meta-tags span {
+      padding: 0.28rem 0.62rem;
+      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* PANEL BASE */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.05rem 1.2rem;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-family: var(--display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--sage);
+      display: inline-block;
+    }
+
+    .panel-sub {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--dim);
+    }
+
+    /* ROW 1: 5 KPI CARDS WITH SPARKLINES */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.05rem;
+    }
+
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .kpi:hover {
+      border-color: var(--sage);
+      transform: translateY(-2px);
+    }
+
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--display);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-badge {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      padding: 0.14rem 0.44rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .b-sage { background: var(--sage-dim); color: var(--sage-bright); }
+    .b-sky { background: var(--sky-dim); color: var(--sky); }
+    .b-sand { background: var(--sand-dim); color: var(--sand); }
+    .b-coral { background: var(--coral-dim); color: var(--coral); }
+
+    .kpi-num {
+      font-family: var(--display);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin: 0.35rem 0 0.2rem;
+      color: var(--text);
+      letter-spacing: -0.025em;
+    }
+
+    .kpi-foot {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-bottom: 0.55rem;
+    }
+
+    .spark {
+      width: 100%;
+      height: 36px;
+      display: block;
+      overflow: visible;
+    }
+
+    .spark-line {
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      animation: drawLine 1.3s ease-out forwards;
+    }
+
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .spark-bar {
+      transform-origin: bottom;
+      transform: scaleY(0);
+      animation: growBar 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes growBar {
+      to { transform: scaleY(1); }
+    }
+
+    /* ROW 2: IOT ARCHITECTURE FLOW */
+    .topology-panel { margin-bottom: 1.05rem; }
+
+    .topology {
+      display: grid;
+      grid-template-columns: 1fr 48px 1.15fr 48px 1.15fr;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    @media (max-width: 860px) {
+      .topology { grid-template-columns: 1fr; gap: 0.75rem; }
+      .flow-wire { display: none; }
+    }
+
+    .node {
+      background: var(--panel-alt);
+      border: 1px solid var(--border-hi);
+      border-radius: 9px;
+      padding: 0.8rem 0.95rem;
+    }
+
+    .node-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sage-bright);
+      margin-bottom: 0.25rem;
+    }
+
+    .node-title {
+      font-family: var(--display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .node-meta {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.22rem;
+    }
+
+    .sink-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+
+    .node.sink-ok { border-left: 3px solid var(--sage); }
+    .node.sink-err { border-left: 3px solid var(--coral); }
+    .node.sink-json { border-left: 3px solid var(--sky); }
+
+    .flow-wire {
+      width: 100%;
+      height: 24px;
+    }
+
+    .wire-dash {
+      fill: none;
+      stroke: var(--sage);
+      stroke-width: 2;
+      stroke-dasharray: 5 5;
+      animation: flowDash 1.1s linear infinite;
+    }
+
+    @keyframes flowDash {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ROW 3: CHARTS GRID */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.05rem;
+    }
+
+    @media (max-width: 1024px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .tabs {
+      display: flex;
+      gap: 0.3rem;
+      background: var(--bg);
+      padding: 0.22rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 0.26rem 0.58rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--panel-alt);
+      color: var(--sage-bright);
+      border-color: var(--border-hi);
+    }
+
+    .bar-list { display: flex; flex-direction: column; gap: 0.54rem; }
+
+    .m-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 64px;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+    }
+
+    .m-id { color: var(--muted); font-weight: 600; }
+
+    .m-track {
+      height: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .m-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #52796f, var(--sage));
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+    }
+
+    .m-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .chart-caption {
+      margin-top: 0.8rem;
+      padding-top: 0.62rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Donut Chart */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .donut-svg { width: 158px; height: 158px; }
+
+    .donut-seg {
+      fill: none;
+      stroke-width: 18;
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .legend {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+    .leg-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.34rem 0.55rem;
+      background: var(--panel-alt);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .leg-left { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+    /* Error & Alarm Table */
+    .err-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .err-table th, .err-table td {
+      text-align: left;
+      padding: 0.44rem 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .err-table th {
+      font-family: var(--mono);
+      color: var(--dim);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+    }
+
+    .err-table tr:last-child td { border-bottom: none; }
+    .num-right {
+      text-align: right !important;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    /* ROW 4: KEY DECISIONS */
+    .decisions-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.05rem;
+    }
+
+    @media (max-width: 820px) { .decisions-row { grid-template-columns: 1fr; } }
+
+    .dec-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--sage);
+      border-radius: 10px;
+      padding: 0.95rem 1.05rem;
+    }
+
+    .dec-box h3 {
+      font-family: var(--display);
+      font-size: 0.86rem;
+      color: var(--text);
+      margin-bottom: 0.38rem;
+    }
+
+    .dec-box p { font-size: 0.85rem; color: var(--muted); }
+    .dec-box code {
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: var(--sage-bright);
+    }
+
+    /* ROW 5: DEMO OUTPUT + PYTEST */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 820px) { .ops-grid { grid-template-columns: 1fr; } }
+
+    .term {
+      background: #08101c;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.9rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #d7e1ec;
+      overflow-x: auto;
+      line-height: 1.68;
+    }
+
+    .t-dim { color: var(--dim); }
+    .t-sky { color: var(--sky); }
+    .t-sage { color: var(--sage-bright); }
+    .t-sand { color: var(--sand); }
+    .t-coral { color: var(--coral); }
+
+    /* BOTTOM AUTHOR CARD */
+    .author-card {
+      background: var(--panel);
+      border: 1px solid var(--border-hi);
+      border-left: 4px solid var(--sage);
+      border-radius: 12px;
+      padding: 1.4rem 1.55rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    @media (max-width: 780px) {
+      .author-card { grid-template-columns: 1fr; }
+    }
+
+    .author-avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1b304e, #24405c);
+      border: 1px solid var(--sage);
+      color: var(--sage-bright);
+      font-family: var(--display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .author-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .author-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sage-bright);
+      margin-bottom: 0.2rem;
+    }
+
+    .author-name {
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .author-role {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .author-bio { font-size: 0.87rem; color: var(--muted); max-width: 660px; }
+
+    .author-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin-top: 0.68rem;
+    }
+
+    .author-stack span {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--sage-bright);
+      background: var(--sage-dim);
+      border: 1px solid rgba(132, 181, 159, 0.3);
+      padding: 0.18rem 0.52rem;
+      border-radius: 5px;
+    }
+
+    .author-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      min-width: 150px;
+    }
+
+    .author-btn {
+      text-align: center;
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--panel-alt);
+      border: 1px solid var(--border-hi);
+      padding: 0.48rem 0.88rem;
+      border-radius: 7px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .author-btn:hover {
+      border-color: var(--sage);
+      color: var(--sage-bright);
+    }
+
+    .author-btn.primary {
+      background: var(--sage-dim);
+      border-color: rgba(132, 181, 159, 0.5);
+      color: var(--sage-bright);
+    }
+
+    footer {
+      margin-top: 1.6rem;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--dim);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <span>IoT monitoring control // Paulina Hernandez</span>
+      </div>
+      <div class="status-strip">
+        <span class="sys-pill ok">TESTS: 9 / 9 PASSED</span>
+    
+        <a class="top-link" href="https://github.com/Linaladinos/Technical-Assessment" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="top-link" href="https://github.com/Linaladinos/Technical-Assessment/blob/main/docs
+        <a class="top-link" href="https://github.com/Linaladinos/Technical-Assessment/blob/main/README.md" target="_blank" rel="noopener">README.md</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <div class="header-meta">
+      <div>
+        <h1>Industrial IoT Monitoring &amp; Safety Control | Dashboard</h1>
+        <p>Python IoT prototype that reads temperature &amp; vibration sensors, filters invalid spikes, enforces a latched Safe State, publishes MQTT JSON telemetry, and audits plant alarms.</p>
+      </div>
+      <div class="meta-tags">
+        <span>SENSORS: Temp (°C) + Vibration (mm/s)</span>
+        <span>MACHINES: 8 (MC-001 to MC-008)</span>
+        <span>CHECK: 2,484 valid + 16 errors = 2,500</span>
+      </div>
+    </div>
+
+    <!-- ROW 1: 5 ANIMATED KPI CARDS -->
+    <section class="kpi-grid">
+      <!-- KPI 1 -->
+      <div class="kpi">
+        <div class="kpi-head">
+          <span>01 · Total Readings</span>
+          <span class="kpi-badge b-sage">INPUT</span>
+        </div>
+        <div class="kpi-num" data-target="2500" data-decimals="0">0</div>
+        <div class="kpi-foot">2,484 valid · 16 errors</div>
+        <svg class="spark" viewBox="0 0 180 36" aria-label="Readings per day">
+          <rect class="spark-bar" x="6"   y="10" width="22" height="26" rx="2.5" fill="#52796f" style="animation-delay:0.05s" />
+          <rect class="spark-bar" x="35"  y="2"  width="22" height="34" rx="2.5" fill="#84b59f" style="animation-delay:0.12s" />
+          <rect class="spark-bar" x="64"  y="2"  width="22" height="34" rx="2.5" fill="#84b59f" style="animation-delay:0.19s" />
+          <rect class="spark-bar" x="93"  y="2"  width="22" height="34" rx="2.5" fill="#84b59f" style="animation-delay:0.26s" />
+          <rect class="spark-bar" x="122" y="2"  width="22" height="34" rx="2.5" fill="#84b59f" style="animation-delay:0.33s" />
+          <rect class="spark-bar" x="151" y="20" width="22" height="16" rx="2.5" fill="#52796f" style="animation-delay:0.40s" />
+        </svg>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="kpi">
+        <div class="kpi-head">
+          <span>02 · Avg Temperature</span>
+          <span class="kpi-badge b-sky">°C</span>
+        </div>
+        <div class="kpi-num" data-target="44.87" data-decimals="2" data-suffix="°C">0.00°C</div>
+        <div class="kpi-foot">Max spike: <strong style="color:#eef2f6">145.0°C</strong></div>
+        <svg class="spark" viewBox="0 0 180 36" aria-label="Temperature trend across machines">
+          <polyline class="spark-line" stroke="#7aa2d4"
+            points="4,29 28,25 52,22 76,19 100,15 124,11 148,8 174,4" />
+        </svg>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="kpi">
+        <div class="kpi-head">
+          <span>03 · Total Alarms</span>
+          <span class="kpi-badge b-sand">EVENTS</span>
+        </div>
+        <div class="kpi-num" data-target="311" data-decimals="0">0</div>
+        <div class="kpi-foot">194 ALERT · 117 SAFE_STATE</div>
+        <svg class="spark" viewBox="0 0 180 36" aria-label="Alarms by machine">
+          <rect class="spark-bar" x="6"   y="8"  width="14" height="28" rx="2" fill="#e9c46a" style="animation-delay:0.05s" />
+          <rect class="spark-bar" x="28"  y="13" width="14" height="23" rx="2" fill="#d4a94e" style="animation-delay:0.10s" />
+          <rect class="spark-bar" x="50"  y="10" width="14" height="26" rx="2" fill="#e9c46a" style="animation-delay:0.15s" />
+          <rect class="spark-bar" x="72"  y="9"  width="14" height="27" rx="2" fill="#e9c46a" style="animation-delay:0.20s" />
+          <rect class="spark-bar" x="94"  y="16" width="14" height="20" rx="2" fill="#c79b42" style="animation-delay:0.25s" />
+          <rect class="spark-bar" x="116" y="9"  width="14" height="27" rx="2" fill="#e9c46a" style="animation-delay:0.30s" />
+          <rect class="spark-bar" x="138" y="19" width="14" height="17" rx="2" fill="#b38835" style="animation-delay:0.35s" />
+          <rect class="spark-bar" x="160" y="2"  width="14" height="34" rx="2" fill="#e76f51" style="animation-delay:0.40s" />
+        </svg>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="kpi">
+        <div class="kpi-head">
+          <span>04 · Sensor Errors</span>
+          <span class="kpi-badge b-coral">FILTER</span>
+        </div>
+        <div class="kpi-num" data-target="0.64" data-decimals="2" data-suffix="%">0.00%</div>
+        <div class="kpi-foot">16 of 2,500 invalid rows</div>
+        <div style="margin-top:0.4rem;">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.68rem;color:var(--dim);margin-bottom:4px;">
+            <span>VALID 99.36%</span>
+            <span style="color:var(--coral)">ERR 0.64%</span>
+          </div>
+          <div style="height:8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;overflow:hidden;display:flex;">
+            <div style="width:94%;background:var(--sage);"></div>
+            <div style="width:6%;background:var(--coral);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 5 -->
+      <div class="kpi">
+        <div class="kpi-head">
+          <span>05 · Temp Spikes</span>
+          <span class="kpi-badge b-coral">&gt;100°C</span>
+        </div>
+        <div class="kpi-num" data-target="2" data-decimals="0">0</div>
+        <div class="kpi-foot">145.0°C on MC-003 &amp; MC-001</div>
+        <svg class="spark" viewBox="0 0 180 36" aria-label="Temperature spikes">
+          <line x1="0" y1="14" x2="180" y2="14" stroke="#e76f51" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />
+          <polyline class="spark-line" stroke="#e9c46a"
+            points="4,27 20,27 36,25 52,3 68,26 84,26 100,27 116,28 132,27 148,3 164,26 176,27" />
+          <circle cx="52" cy="3" r="3" fill="#e76f51" />
+          <circle cx="148" cy="3" r="3" fill="#e76f51" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ROW 2: SIMPLE IOT CONTROL FLOW -->
+    <section class="panel topology-panel">
+      <div class="panel-header">
+        <div class="panel-title">How the IoT System Works (Control &amp; Telemetry Flow)</div>
+        <div class="panel-sub">Orchestrated by src/main.py</div>
+      </div>
+      <div class="topology">
+        <div class="node">
+          <div class="node-tag">1. Acquire (src/sensors.py)</div>
+          <div class="node-title">Temperature &amp; Vibration</div>
+          <div class="node-meta">Periodic loop · Demo mode + SampleData1.csv</div>
+        </div>
+
+        <svg class="flow-wire" viewBox="0 0 48 24">
+          <line class="wire-dash" x1="0" y1="12" x2="40" y2="12" />
+          <polygon points="38,7 48,12 38,17" fill="#84b59f" />
+        </svg>
+
+        <div class="node">
+          <div class="node-tag">2. Process &amp; Control (src/controller.py)</div>
+          <div class="node-title">Validate, Filter &amp; FSM Safety</div>
+          <div class="node-meta">Physical bounds, N=3 moving average, NORMAL / ALERT / FAULT / SAFE_STATE</div>
+        </div>
+
+        <svg class="flow-wire" viewBox="0 0 48 24">
+          <line class="wire-dash" x1="0" y1="12" x2="40" y2="12" />
+          <polygon points="38,7 48,12 38,17" fill="#84b59f" />
+        </svg>
+
+        <div class="sink-stack">
+          <div class="node sink-ok">
+            <div class="node-title">MQTT Telemetry · src/communication.py</div>
+            <div class="node-meta">Publishes JSON on port 1883 (QoS 1) with safe local fallback</div>
+          </div>
+          <div class="node sink-err">
+            <div class="node-title">Safety Interlock · Latched SAFE_STATE</div>
+            <div class="node-meta">Motor OFF · E-Stop ON · Fan 100% until manual_reset()</div>
+          </div>
+          <div class="node sink-json">
+            <div class="node-title">Event History · sample_output.json &amp; results.json</div>
+            <div class="node-meta">Stores every transition, alert, and discarded sensor fault</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3: SMALL ANIMATED CHARTS -->
+    <section class="charts-grid">
+      <!-- PANEL A: Machine Bars -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Monitoring by Machine</div>
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-metric="alarms">Alarms</button>
+            <button class="tab-btn" data-metric="temp">Avg Temp</button>
+            <button class="tab-btn" data-metric="safe">Safe State</button>
+          </div>
+        </div>
+        <div class="bar-list" id="machine-bars"></div>
+        <div class="chart-caption" id="machine-caption">
+          311 total alarm cycles across 8 machines (highest on MC-008 with 52; lowest on MC-007 with 26).
+        </div>
+      </div>
+
+      <!-- PANEL B: System States Donut -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">System States</div>
+          <div class="panel-sub">2,484 valid readings</div>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 140 140" aria-label="System state distribution chart">
+            <g transform="rotate(-90 70 70)">
+              <circle cx="70" cy="70" r="52" fill="none" stroke="#192944" stroke-width="18" />
+              <circle id="seg-normal" class="donut-seg" cx="70" cy="70" r="52"
+                stroke="#84b59f" stroke-dasharray="285.82 326.73" stroke-dashoffset="326.73" />
+              <circle id="seg-alert" class="donut-seg" cx="70" cy="70" r="52"
+                stroke="#e9c46a" stroke-dasharray="25.52 326.73" stroke-dashoffset="326.73" />
+              <circle id="seg-safe" class="donut-seg" cx="70" cy="70" r="52"
+                stroke="#e76f51" stroke-dasharray="15.39 326.73" stroke-dashoffset="326.73" />
+            </g>
+            <text x="70" y="66" text-anchor="middle" fill="#eef2f6" font-family="var(--display)" font-size="19" font-weight="700">87.5%</text>
+            <text x="70" y="83" text-anchor="middle" fill="#9eb0c7" font-family="var(--mono)" font-size="9">NORMAL</text>
+          </svg>
+
+          <div class="legend">
+            <div class="leg-row">
+              <span class="leg-left"><span class="dot" style="background:var(--sage)"></span>NORMAL</span>
+              <strong>2,173 (87.48%)</strong>
+            </div>
+            <div class="leg-row">
+              <span class="leg-left"><span class="dot" style="background:var(--sand)"></span>ALERT</span>
+              <strong>194 (7.81%)</strong>
+            </div>
+            <div class="leg-row">
+              <span class="leg-left"><span class="dot" style="background:var(--coral)"></span>SAFE_STATE</span>
+              <strong>117 (4.71%)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL C: Plain-English Alarms & Errors Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Alarms &amp; Sensor Errors</div>
+          <div class="panel-sub">311 alarms · 16 errors</div>
+        </div>
+        <table class="err-table">
+          <thead>
+            <tr>
+              <th>Event / Issue</th>
+              <th>Type</th>
+              <th class="num-right">Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Vibration / Rejected Alert</td><td><span class="kpi-badge b-sand">Alert</span></td><td class="num-right">167</td></tr>
+            <tr><td>Downtime / Critical Vibration</td><td><span class="kpi-badge b-coral">Fault</span></td><td class="num-right">113</td></tr>
+            <tr><td>Filtered Temp (&ge;53.5°C)</td><td><span class="kpi-badge b-sand">Alert</span></td><td class="num-right">29</td></tr>
+            <tr><td>Critical Temp (&ge;60.0°C)</td><td><span class="kpi-badge b-coral">Fault</span></td><td class="num-right">5</td></tr>
+            <tr><td>Extreme Temp Spike (145°C)</td><td><span class="kpi-badge b-coral">Fault</span></td><td class="num-right">2</td></tr>
+            <tr><td>Missing Temp / Cycle Time</td><td><span class="kpi-badge b-sky">Error</span></td><td class="num-right">7</td></tr>
+            <tr><td>Negative Values / Bad ID / TS</td><td><span class="kpi-badge b-sky">Error</span></td><td class="num-right">8</td></tr>
+            <tr><td>Duplicate Packet (QoS 1)</td><td><span class="kpi-badge b-sky">Error</span></td><td class="num-right">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ROW 4: KEY ENGINEERING DECISIONS IN PLAIN ENGLISH -->
+    <section class="decisions-row">
+      <div class="dec-box">
+        <h3>01 · Validate Before Filtering</h3>
+        <p>Physically impossible spikes (like <code>245.0°C</code>) are discarded before entering the <code>N=3</code> moving average so one bad sample never corrupts future cycles. Three invalid samples in a row trigger a sensor <code>FAULT</code>.</p>
+      </div>
+      <div class="dec-box">
+        <h3>02 · Latched Safe State (No Auto-Restart)</h3>
+        <p>Any critical fault cuts motor power (<code>motor_enabled = False</code>), engages <code>emergency_stop</code>, and sets cooling to <code>100%</code>. Cooling down will not restart the machine until <code>manual_reset()</code> verifies a healthy reading.</p>
+      </div>
+      <div class="dec-box">
+        <h3>03 · Resilient MQTT &amp; Real-Data Audit</h3>
+        <p>If the MQTT broker (port <code>1883</code>) is offline, <code>src/communication.py</code> falls back to local JSON logs without stopping safety control. Auditing <code>SampleData1.csv</code> also confirmed each machine has its own thermal baseline.</p>
+      </div>
+    </section>
+
+    <!-- ROW 5: DEMO RUN & PYTEST SUMMARY -->
+    <section class="ops-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">IoT Demo Run (examples/sample_output.json)</div>
+          <div class="panel-sub">10-cycle verification</div>
+        </div>
+        <div class="term">
+          <span class="t-dim">$</span> <span class="t-sky">python -m src.main --scenario demo --cycles 10</span><br />
+          <span class="t-sage">✓</span> Cycles 1–3 &nbsp;→ <span class="t-sage">NORMAL</span> (Motor ON · Fan 30%)<br />
+          <span class="t-sand">!</span> Cycle 4 &nbsp;&nbsp;&nbsp;&nbsp;→ <span class="t-sand">245.0°C discarded</span> (OUT_OF_RANGE, buffer clean)<br />
+          <span class="t-sand">!</span> Cycles 6–7 &nbsp;→ <span class="t-sand">ALERT</span> (Filtered Temp 76.0°C → Fan 80%)<br />
+          <span class="t-coral">✖</span> Cycles 8–10 → <span class="t-coral">SAFE_STATE</span> latched (Motor OFF · E-Stop ON)
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Automated Tests (tests/test_controller.py)</div>
+          <div class="panel-sub">pytest -v</div>
+        </div>
+        <div class="term">
+          <span class="t-dim">$</span> <span class="t-sky">pytest -v</span><br />
+          <span class="t-sage">PASSED</span> Initial NORMAL state &amp; 3-sample moving-average smoothing<br />
+          <span class="t-sage">PASSED</span> Out-of-range rejection &amp; 3-invalid-streak sensor FAULT<br />
+          <span class="t-sage">PASSED</span> Temperature &amp; vibration ALERT / SAFE_STATE transitions<br />
+          <span class="t-sage">PASSED</span> Latched SAFE_STATE persistence &amp; manual_reset() check<br />
+          <span class="t-sage">================ 9 passed ================</span>
+        </div>
+      </div>
+    </section>
+
+  <script>
+    const MACHINE_DATA = [
+      { id: "MC-001", alarms: 44, temp: 38.37, safe: 22 },
+      { id: "MC-002", alarms: 35, temp: 40.96, safe: 12 },
+      { id: "MC-003", alarms: 40, temp: 42.22, safe: 20 },
+      { id: "MC-004", alarms: 42, temp: 44.03, safe: 20 },
+      { id: "MC-005", alarms: 30, temp: 45.60, safe: 10 },
+      { id: "MC-006", alarms: 42, temp: 47.58, safe: 14 },
+      { id: "MC-007", alarms: 26, temp: 49.10, safe: 7  },
+      { id: "MC-008", alarms: 52, temp: 51.09, safe: 12 }
+    ];
+
+    const METRIC_META = {
+      alarms: {
+        max: 56,
+        fmt: v => String(v),
+        color: "linear-gradient(90deg, #c79b42, #e9c46a)",
+        caption: "311 total alarm cycles across 8 machines (highest on MC-008 with 52; lowest on MC-007 with 26)."
+      },
+      temp: {
+        max: 56,
+        fmt: v => v.toFixed(2) + "°C",
+        color: "linear-gradient(90deg, #52796f, #84b59f)",
+        caption: "Pattern found: clean mean temperature rises steadily from MC-001 (38.37°C) to MC-008 (51.09°C)."
+      },
+      safe: {
+        max: 25,
+        fmt: v => String(v),
+        color: "linear-gradient(90deg, #c05238, #e76f51)",
+        caption: "117 total SAFE_STATE triggers (highest on MC-001 with 22 due to 21 Downtime stops + 145°C spike)."
+      }
+    };
+
+    function animateCounters() {
+      document.querySelectorAll(".kpi-num[data-target]").forEach(el => {
+        const target = parseFloat(el.dataset.target);
+        const decimals = parseInt(el.dataset.decimals || "0", 10);
+        const suffix = el.dataset.suffix || "";
+        const duration = 900;
+        const start = performance.now();
+
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = target * eased;
+          el.textContent =
+            decimals === 0
+              ? Math.round(current).toLocaleString("en-US") + suffix
+              : current.toFixed(decimals) + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    const barsContainer = document.getElementById("machine-bars");
+    const captionEl = document.getElementById("machine-caption");
+
+    function initBars() {
+      barsContainer.innerHTML = MACHINE_DATA.map(m => `
+        <div class="m-row">
+          <span class="m-id">${m.id}</span>
+          <div class="m-track"><div class="m-fill" data-machine="${m.id}"></div></div>
+          <span class="m-val" data-val="${m.id}">0</span>
+        </div>
+      `).join("");
+    }
+
+    function updateBars(metricKey) {
+      const cfg = METRIC_META[metricKey];
+      captionEl.textContent = cfg.caption;
+      MACHINE_DATA.forEach(m => {
+        const val = m[metricKey];
+        const pct = Math.min((val / cfg.max) * 100, 100);
+        const fill = barsContainer.querySelector(`.m-fill[data-machine="${m.id}"]`);
+        const label = barsContainer.querySelector(`.m-val[data-val="${m.id}"]`);
+        fill.style.background = cfg.color;
+        fill.style.width = pct.toFixed(1) + "%";
+        label.textContent = cfg.fmt(val);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateBars(btn.dataset.metric);
+      });
+    });
+
+    function animateDonut() {
+      document.getElementById("seg-normal").style.strokeDashoffset = "0";
+      document.getElementById("seg-alert").style.strokeDashoffset = "-285.82";
+      document.getElementById("seg-safe").style.strokeDashoffset = "-311.34";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBars();
+      animateCounters();
+      requestAnimationFrame(() => {
+        updateBars("alarms");
+        animateDonut();
+      });
+    });
+  </script>
+</body>
+</html>
