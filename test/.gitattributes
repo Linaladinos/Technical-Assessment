@@ -1,0 +1,20 @@
+* text=auto
+
+# Python source and tests
+*.py    text eol=lf diff=python
+
+# Project data, docs, config, and GitHub Pages
+*.md    text eol=lf
+*.txt   text eol=lf
+*.ini   text eol=lf
+*.json  text eol=lf
+*.csv   text eol=lf
+*.html  text eol=lf
+
+# Windows PowerShell scripts (if any)
+*.ps1   text eol=crlf
+
+# Binary files
+*.png   binary
+*.jpg   binary
+*.pdf   binary
