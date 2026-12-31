@@ -1,1 +1,252 @@
-...
+{
+  "device_id": "motor01",
+  "telemetry_topic": "factory/line1/motor01/telemetry",
+  "total_cycles": 10,
+  "telemetry": [
+    {
+      "timestamp": "2026-12-31T04:14:07+00:00",
+      "state": "NORMAL",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 52,
+        "vibration_mm_s": 1.8
+      },
+      "filtered": {
+        "temperature_c": 52,
+        "vibration_mm_s": 1.8
+      },
+      "actuators": {
+        "motor_enabled": true,
+        "cooling_fan_pct": 30,
+        "alarm_active": false,
+        "emergency_stop": false
+      },
+      "alerts": []
+    },
+    {
+      "timestamp": "2026-12-31T04:14:07+00:00",
+      "state": "NORMAL",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 55,
+        "vibration_mm_s": 2.1
+      },
+      "filtered": {
+        "temperature_c": 53.5,
+        "vibration_mm_s": 1.95
+      },
+      "actuators": {
+        "motor_enabled": true,
+        "cooling_fan_pct": 30,
+        "alarm_active": false,
+        "emergency_stop": false
+      },
+      "alerts": []
+    },
+    {
+      "timestamp": "2026-12-31T04:14:07+00:00",
+      "state": "NORMAL",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 58,
+        "vibration_mm_s": 2.4
+      },
+      "filtered": {
+        "temperature_c": 55,
+        "vibration_mm_s": 2.1
+      },
+      "actuators": {
+        "motor_enabled": true,
+        "cooling_fan_pct": 30,
+        "alarm_active": false,
+        "emergency_stop": false
+      },
+      "alerts": []
+    },
+    {
+      "timestamp": "2026-12-31T04:14:07+00:00",
+      "state": "NORMAL",
+      "reading_valid": false,
+      "raw": {
+        "temperature_c": 245,
+        "vibration_mm_s": 2.5
+      },
+      "filtered": {
+        "temperature_c": 55,
+        "vibration_mm_s": 2.1
+      },
+      "actuators": {
+        "motor_enabled": true,
+        "cooling_fan_pct": 30,
+        "alarm_active": false,
+        "emergency_stop": false
+      },
+      "alerts": [
+        "Out-of-range raw reading discarded (temp=245.0 C, vib=2.5 mm/s; streak=1/3)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-31T04:14:07+00:00",
+      "state": "NORMAL",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 82,
+        "vibration_mm_s": 3.8
+      },
+      "filtered": {
+        "temperature_c": 65,
+        "vibration_mm_s": 2.77
+      },
+      "actuators": {
+        "motor_enabled": true,
+        "cooling_fan_pct": 30,
+        "alarm_active": false,
+        "emergency_stop": false
+      },
+      "alerts": []
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "state": "ALERT",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 88,
+        "vibration_mm_s": 5.2
+      },
+      "filtered": {
+        "temperature_c": 76,
+        "vibration_mm_s": 3.8
+      },
+      "actuators": {
+        "motor_enabled": true,
+        "cooling_fan_pct": 80,
+        "alarm_active": true,
+        "emergency_stop": false
+      },
+      "alerts": [
+        "ALERT: Temperature 76.0 C >= alert limit 75.0 C"
+      ]
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "state": "ALERT",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 92,
+        "vibration_mm_s": 6
+      },
+      "filtered": {
+        "temperature_c": 87.33,
+        "vibration_mm_s": 5
+      },
+      "actuators": {
+        "motor_enabled": true,
+        "cooling_fan_pct": 80,
+        "alarm_active": true,
+        "emergency_stop": false
+      },
+      "alerts": [
+        "ALERT: Temperature 87.33 C >= alert limit 75.0 C; Vibration 5.0 mm/s >= alert limit 4.5 mm/s"
+      ]
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "state": "SAFE_STATE",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 105,
+        "vibration_mm_s": 9.2
+      },
+      "filtered": {
+        "temperature_c": 95,
+        "vibration_mm_s": 6.8
+      },
+      "actuators": {
+        "motor_enabled": false,
+        "cooling_fan_pct": 100,
+        "alarm_active": true,
+        "emergency_stop": true
+      },
+      "alerts": [
+        "FAULT: Temperature 95.0 C >= fault limit 95.0 C"
+      ]
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "state": "SAFE_STATE",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 60,
+        "vibration_mm_s": 1.5
+      },
+      "filtered": {
+        "temperature_c": 85.67,
+        "vibration_mm_s": 5.57
+      },
+      "actuators": {
+        "motor_enabled": false,
+        "cooling_fan_pct": 100,
+        "alarm_active": true,
+        "emergency_stop": true
+      },
+      "alerts": [
+        "System latched in SAFE_STATE; awaiting manual reset"
+      ]
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "state": "SAFE_STATE",
+      "reading_valid": true,
+      "raw": {
+        "temperature_c": 50,
+        "vibration_mm_s": 1.2
+      },
+      "filtered": {
+        "temperature_c": 71.67,
+        "vibration_mm_s": 3.97
+      },
+      "actuators": {
+        "motor_enabled": false,
+        "cooling_fan_pct": 100,
+        "alarm_active": true,
+        "emergency_stop": true
+      },
+      "alerts": [
+        "System latched in SAFE_STATE; awaiting manual reset"
+      ]
+    }
+  ],
+  "event_history": [
+    {
+      "timestamp": "2026-12-31T04:14:07+00:00",
+      "event_type": "OUT_OF_RANGE",
+      "message": "Out-of-range raw reading discarded (temp=245.0 C, vib=2.5 mm/s; streak=1/3)"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "event_type": "STATE_TRANSITION",
+      "message": "Temperature 76.0 C >= alert limit 75.0 C",
+      "from_state": "NORMAL",
+      "to_state": "ALERT"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "event_type": "ALERT_ACTIVE",
+      "message": "Temperature 87.33 C >= alert limit 75.0 C; Vibration 5.0 mm/s >= alert limit 4.5 mm/s"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "event_type": "STATE_TRANSITION",
+      "message": "Temperature 95.0 C >= fault limit 95.0 C",
+      "from_state": "ALERT",
+      "to_state": "FAULT"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:08+00:00",
+      "event_type": "STATE_TRANSITION",
+      "message": "Emergency stop engaged; motor disabled and cooling set to 100%",
+      "from_state": "FAULT",
+      "to_state": "SAFE_STATE"
+    }
+  ]
+}
