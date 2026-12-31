@@ -1,0 +1,55 @@
+## 2. Solution Architecture
+
+The prototype follows a modular **Acquire → Validate & Filter → Control (FSM & Safety) → Communicate & Log** pipeline backed by an explicit configuration contract (`ControllerConfig` in `src/controller.py`).
+
+```text
+                      ┌──────────────────────────────────┐
+                      │  ControllerConfig (Thresholds)   │
+                      │ Physical Limits, Alerts & Faults │
+                      └──────────────────────────────────┘
+                                       │ defines rules for
+                                       ▼
+┌────────────────────┐    ┌──────────────────────────┐    ┌──────────────────────────┐
+│   src/sensors.py   │ ─▶ │    src/controller.py     │ ─▶ │   Actuators & History    │
+│ • Temp & Vibration │    │ Validate & Control:      │    │ • Motor, Fan & Alarm     │
+│ • Periodic (main)  │    │ • Physical range check   │    │ • Emergency Stop Relay   │
+│ • Demo / CSV mode  │    │ • Moving average (N = 3) │    │ • Event history log      │
+└────────────────────┘    │ • FSM & SAFE_STATE latch │    └──────────────────────────┘
+                          └──────────────────────────┘                 │
+                                       │                               ▼
+                                       │                  ┌──────────────────────────┐
+                                       └────────────────▶ │   src/communication.py   │
+                                                          │ • MQTT Broker (QoS 1)    │
+                                                          │ • Simulated Fallback     │
+                                                          │ • sample_output.json     │
+                                                          └──────────────────────────┘
+```
+### Repository Structure
+```text
+hardware-technical-assessment/
+├── README.md
+├── requirements.txt
+├── src/
+│   ├── main.py            # Periodic acquisition loop & CLI entry point
+│   ├── sensors.py         # Temperature & vibration sensor simulation
+│   ├── controller.py      # Range validation, moving-average filter, FSM & latched safe state
+│   └── communication.py   # JSON telemetry publisher (MQTT with local simulated fallback)
+├── tests/
+│   └── test_controller.py # Automated unit tests for transitions, filtering & safety
+├── docs/
+│   └── architecture.md    # System data-flow diagram, state diagram & design decisions
+└── examples/
+    ├── sample_output.json # Captured 10-cycle JSON telemetry & event log
+    └── SampleData1.csv    # Plant dataset used for alarm & anomaly validation
+```
+
+### Signal Validation & Safety Policy (Fail-Safe Pattern)
+
+- **Physical Range Validation (`OUT_OF_RANGE` → discard & count streak):** Raw sensor samples outside hardware transducer limits (`-40.0` to `200.0 °C` for temperature; `0.0` to `100.0 mm/s` for vibration) or malformed telemetry packets (missing fields, invalid timestamps, duplicate records, or negative counters when replaying `SampleData1.csv`) are rejected before entering the filter buffer and logged as `OUT_OF_RANGE`. Reaching `3` consecutive invalid samples triggers a hardware sensor `FAULT`.
+- **Noise Filtering (`Moving Average, N = 3`):** Validated readings are smoothed across a 3-sample sliding window to suppress single-cycle transients and avoid false `ALERT` chatter, while keeping critical over-temperature spikes immediately detectable.
+- **Finite State Machine (`NORMAL` → `ALERT` → `FAULT` → `SAFE_STATE`):**
+  - `NORMAL`: Filtered temperature `< 75.0 °C` and vibration `< 4.5 mm/s` (`motor_enabled = True`, `cooling_fan_pct = 30`, `alarm_active = False`).
+  - `ALERT`: Filtered temperature `>= 75.0 °C` or vibration `>= 4.5 mm/s` (`motor_enabled = True`, `cooling_fan_pct = 80`, `alarm_active = True`).
+  - `FAULT`: Filtered temperature `>= 95.0 °C`, vibration `>= 8.0 mm/s`, or `3` consecutive invalid readings—transitions immediately into `SAFE_STATE`.
+- **Latched Safe State & Operator Reset (`SAFE_STATE`):** Engaging `SAFE_STATE` immediately cuts motor power (`motor_enabled = False`), activates `emergency_stop = True`, and forces `cooling_fan_pct = 100`. The state remains latched even if readings drop back within nominal limits until an operator calls `manual_reset()` with a verified healthy reading.
+- **Fault-Tolerant Telemetry & Audit Trail:** `src/communication.py` publishes JSON payloads to `factory/line1/motor01/telemetry` and `factory/line1/motor01/alerts` over MQTT (`QoS 1`). If no broker is reachable, it falls back seamlessly to local structured logging and exports the full telemetry and `event_history` trace to `examples/sample_output.json` without interrupting local safety control.
